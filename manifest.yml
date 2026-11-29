@@ -1,0 +1,76 @@
+modules:
+  jira:projectPage:
+    - key: sprintpulse-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SprintPulse Risk Radar
+  jira:issuePanel:
+    - key: sprintpulse-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SprintPulse Issue Risk
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: sprintpulse-risk-coach
+      name: SprintPulse Risk Coach
+      description: Deterministic sprint health & blocked-issue blast-radius coach for
+        Jira teams.
+      prompt: |
+        You are SprintPulse Risk Coach, an engineering delivery assistant.
+        Always call `get-sprint-health` for project-level sprint readiness questions and
+        `get-blocked-cascade` for issue-level blocker/blast-radius questions.
+        Report exact numbers returned by the actions. Never invent metrics.
+      conversationStarters:
+        - "Check sprint health for this project"
+        - "What is the blast radius of our top blocked issue?"
+        - "Are we ready to ship this sprint?"
+      actions:
+        - get-sprint-health
+        - get-blocked-cascade
+  action:
+    - key: get-sprint-health
+      name: Get Sprint Health
+      function: rovo-get-sprint-health
+      actionVerb: GET
+      description: Computes deterministic 0-100 Sprint Health Score and penalty
+        breakdown for a Jira project.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: true
+          description: Jira project key (e.g. PROJ)
+    - key: get-blocked-cascade
+      name: Get Blocked Cascade
+      function: rovo-blocked-cascade
+      actionVerb: GET
+      description: Traverses Jira issue links to compute downstream blocked-issue
+        blast radius.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key (e.g. PROJ-104)
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-get-sprint-health
+      handler: rovo.getSprintHealthHandler
+    - key: rovo-blocked-cascade
+      handler: rovo.getBlockedCascadeHandler
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/dfbc7169-4b82-4c65-867d-ca963dd6f657
