@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Box,
+  Button,
   DynamicTable,
   Heading,
   Inline,
@@ -16,6 +17,8 @@ import type { IssueRiskReport, SprintAnalyticsReport } from '../analytics';
 
 interface IssueRiskResponse {
   issueKey: string | null;
+  dataSource?: string;
+  error?: { code: string; status?: number; message: string };
   issueRisk: IssueRiskReport | null;
   report: SprintAnalyticsReport;
 }
@@ -28,28 +31,40 @@ function levelAppearance(level: 'Low' | 'Moderate' | 'High'): 'success' | 'inpro
 
 export const IssueRiskPanel: React.FC = () => {
   const [data, setData] = useState<IssueRiskResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [invokeError, setInvokeError] = useState<string | null>(null);
+  const [forceDemo, setForceDemo] = useState<boolean>(false);
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
+
+  const retryLoad = useCallback(() => {
+    setReloadNonce((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
-    invoke<IssueRiskResponse>('getIssueRisk')
+    setInvokeError(null);
+    invoke<IssueRiskResponse>('getIssueRisk', { forceDemo })
       .then((res) => {
         if (mounted) setData(res);
       })
       .catch((err: unknown) => {
         if (mounted) {
-          setError(err instanceof Error ? err.message : 'Failed to load issue risk.');
+          setInvokeError(err instanceof Error ? err.message : 'Failed to load issue risk.');
         }
       });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [forceDemo, reloadNonce]);
 
-  if (error) {
+  if (invokeError) {
     return (
       <SectionMessage appearance="error" title="Unable to load Issue Risk">
-        <Text>{error}</Text>
+        <Stack space="space.100">
+          <Text>{invokeError}</Text>
+          <Button appearance="default" onClick={retryLoad}>
+            Retry
+          </Button>
+        </Stack>
       </SectionMessage>
     );
   }
@@ -65,14 +80,32 @@ export const IssueRiskPanel: React.FC = () => {
     );
   }
 
+  if (data.dataSource === 'jira_error' && data.error) {
+    return (
+      <SectionMessage appearance="error" title={`Jira API Error (${data.error.code})`}>
+        <Stack space="space.100">
+          <Text>{data.error.message}</Text>
+          <Inline space="space.100">
+            <Button appearance="default" onClick={retryLoad}>
+              Retry Jira Sync
+            </Button>
+            <Button appearance="subtle" onClick={() => setForceDemo(true)}>
+              Load Demo Scenario
+            </Button>
+          </Inline>
+        </Stack>
+      </SectionMessage>
+    );
+  }
+
   const issueRisk = data.issueRisk;
 
   if (!issueRisk) {
     return (
       <SectionMessage appearance="information" title="No issue-specific risk data">
         <Text>
-          Issue {data.issueKey ?? 'unknown'} was not found in the active sprint sample.
-          Overall sprint health is {data.report.overallHealth}/100 ({data.report.healthStatus}).
+          Issue {data.issueKey ?? 'unknown'} was not found in the active sprint sample. Overall
+          sprint health is {data.report.overallHealth}/100 ({data.report.healthStatus}).
         </Text>
       </SectionMessage>
     );
@@ -116,7 +149,7 @@ export const IssueRiskPanel: React.FC = () => {
           appearance={issueRisk.riskLevel === 'High' ? 'warning' : 'information'}
           title="Risk Drivers"
         >
-          <Text>{issueRisk.reasons.join(' • ')}</Text>
+          <Text>{issueRisk.reasons.join(' | ')}</Text>
         </SectionMessage>
 
         <Stack space="space.100">

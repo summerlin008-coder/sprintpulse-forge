@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SprintPulse — Atlassian Forge Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f7f8fa;
+      --color-ink:    #172b4d;
+      --color-muted:  #44546f;
+      --color-soft:   #5b677d;
+      --color-accent: #c9372c;
+      --color-link:   #0c66e4;
+      --font-sans:    'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 2.5vw + 0.75rem, 2.1rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Runs on Atlassian Forge</p>
+    <h1>SprintPulse Deterministic Risk &amp; Rovo Pipeline</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sp-arch-title sp-arch-desc">
+        <title id="sp-arch-title">SprintPulse Atlassian Forge Architecture</title>
+        <desc id="sp-arch-desc">Architecture showing Jira Cloud UI Kit 2 surfaces, Forge resolver and Rovo actions, the pure deterministic analytics engine, and local simulator preview sharing one engine with zero external network egress.</desc>
+
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#44546f"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#c9372c"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0c66e4"/>
+          </marker>
+        </defs>
+
+        <!-- Clean background paper -->
+        <rect width="960" height="520" fill="#f7f8fa"/>
+
+        <!-- Zones (drawn before arrows and nodes) -->
+        <rect x="28" y="36" width="224" height="396" rx="8" fill="rgba(23,43,77,0.02)" stroke="rgba(23,43,77,0.12)" stroke-width="0.8"/>
+        <rect x="44" y="40" width="132" height="14" rx="2" fill="#f7f8fa"/>
+        <text x="110" y="50" fill="#5b677d" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">CLIENT SURFACES</text>
+
+        <rect x="284" y="36" width="408" height="396" rx="8" fill="rgba(12,102,228,0.03)" stroke="rgba(12,102,228,0.22)" stroke-width="0.9" stroke-dasharray="4,4"/>
+        <rect x="300" y="40" width="212" height="14" rx="2" fill="#f7f8fa"/>
+        <text x="406" y="50" fill="#0c66e4" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.14em">FORGE NODEJS22.X RUNTIME</text>
+
+        <rect x="724" y="36" width="208" height="396" rx="8" fill="rgba(23,43,77,0.02)" stroke="rgba(23,43,77,0.12)" stroke-width="0.8"/>
+        <rect x="740" y="40" width="144" height="14" rx="2" fill="#f7f8fa"/>
+        <text x="812" y="50" fill="#5b677d" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">ATLASSIAN TENANT</text>
+
+        <!-- Connectors (drawn before node boxes) -->
+        <!-- Project Page -> Forge Resolver -->
+        <line x1="228" y1="112" x2="308" y2="112" stroke="#0c66e4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="242" y="96" width="52" height="12" rx="2" fill="#f7f8fa"/>
+        <text x="268" y="105" fill="#0c66e4" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BRIDGE</text>
+
+        <!-- Issue Panel -> Forge Resolver -->
+        <path d="M 228,200 H 264 Q 272,200 272,192 V 140 Q 272,132 280,132 H 308" fill="none" stroke="#44546f" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Rovo Chat -> Rovo Action Handlers -->
+        <line x1="228" y1="296" x2="308" y2="296" stroke="#0c66e4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="242" y="280" width="52" height="12" rx="2" fill="#f7f8fa"/>
+        <text x="268" y="289" fill="#0c66e4" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTION</text>
+
+        <!-- Local Simulator -> Analytics Core -->
+        <path d="M 228,384 H 584 Q 592,384 592,376 V 320" fill="none" stroke="#44546f" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="336" y="372" width="96" height="12" rx="2" fill="#f7f8fa"/>
+        <text x="384" y="381" fill="#44546f" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SHARED ENGINE</text>
+
+        <!-- Forge Resolver -> Paginated Jira Adapter -->
+        <line x1="472" y1="128" x2="516" y2="128" stroke="#44546f" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Rovo Action Handlers -> Paginated Jira Adapter -->
+        <path d="M 392,260 V 188 Q 392,180 400,180 H 564 Q 572,180 572,172 V 164" fill="none" stroke="#44546f" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Forge Resolver -> Analytics Core -->
+        <path d="M 472,144 H 484 Q 492,144 492,152 V 232 Q 492,240 500,240 H 516" fill="none" stroke="#c9372c" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+
+        <!-- Rovo Action Handlers -> Analytics Core -->
+        <line x1="472" y1="288" x2="516" y2="288" stroke="#c9372c" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+
+        <!-- Paginated Jira Adapter -> Jira REST v3 Search -->
+        <line x1="672" y1="132" x2="744" y2="132" stroke="#0c66e4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="676" y="116" width="60" height="12" rx="2" fill="#f7f8fa"/>
+        <text x="706" y="125" fill="#0c66e4" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">JQL READ</text>
+
+        <!-- Forge Resolver -> Explicit Write-Back (routed cleanly above Paginated Jira Adapter) -->
+        <path d="M 472,88 H 696 Q 704,88 704,96 V 240 Q 704,248 712,248 H 744" fill="none" stroke="#44546f" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="676" y="216" width="64" height="12" rx="2" fill="#f7f8fa"/>
+        <text x="708" y="225" fill="#44546f" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">WRITE-BACK</text>
+
+        <!-- Nodes (all on 4px grid) -->
+        <!-- Client Surfaces -->
+        <rect x="52" y="76" width="176" height="68" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="64" y="84" width="60" height="14" rx="2" fill="#e9f2ff"/>
+        <text x="94" y="94" fill="#0c66e4" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">UI KIT 2</text>
+        <text x="64" y="114" fill="#172b4d" font-size="12" font-weight="600">Project Risk Radar</text>
+        <text x="64" y="130" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">jira:projectPage</text>
+
+        <rect x="52" y="164" width="176" height="68" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="64" y="172" width="60" height="14" rx="2" fill="#e9f2ff"/>
+        <text x="94" y="182" fill="#0c66e4" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">UI KIT 2</text>
+        <text x="64" y="202" fill="#172b4d" font-size="12" font-weight="600">Issue Risk Panel</text>
+        <text x="64" y="218" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">jira:issuePanel</text>
+
+        <rect x="52" y="260" width="176" height="68" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="64" y="268" width="60" height="14" rx="2" fill="#e9f2ff"/>
+        <text x="94" y="278" fill="#0c66e4" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">ROVO AI</text>
+        <text x="64" y="298" fill="#172b4d" font-size="12" font-weight="600">SprintPulse Risk Coach</text>
+        <text x="64" y="314" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">rovo:agent</text>
+
+        <rect x="52" y="352" width="176" height="60" rx="6" fill="rgba(68,84,111,0.06)" stroke="#5b677d" stroke-width="1"/>
+        <text x="64" y="376" fill="#172b4d" font-size="12" font-weight="600">Local Risk Simulator</text>
+        <text x="64" y="394" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">preview/ Vite showcase</text>
+
+        <!-- Forge Runtime -->
+        <rect x="308" y="80" width="164" height="72" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="320" y="88" width="68" height="14" rx="2" fill="#f1f2f4"/>
+        <text x="354" y="98" fill="#44546f" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">RESOLVER</text>
+        <text x="320" y="118" fill="#172b4d" font-size="12" font-weight="600">Forge Resolver</text>
+        <text x="320" y="134" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">src/index.ts</text>
+
+        <rect x="308" y="260" width="164" height="72" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="320" y="268" width="76" height="14" rx="2" fill="#f1f2f4"/>
+        <text x="358" y="278" fill="#44546f" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">ROVO ACTIONS</text>
+        <text x="320" y="298" fill="#172b4d" font-size="12" font-weight="600">Rovo Action Handlers</text>
+        <text x="320" y="314" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">src/rovo.ts + rovoFormat</text>
+
+        <rect x="516" y="104" width="156" height="60" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <text x="528" y="128" fill="#172b4d" font-size="12" font-weight="600">Jira Search Client</text>
+        <text x="528" y="146" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">src/jira.ts · fail-closed</text>
+
+        <!-- Focal Node (1 max coral accent) -->
+        <rect x="516" y="216" width="156" height="104" rx="6" fill="rgba(201,55,44,0.07)" stroke="#c9372c" stroke-width="1.3"/>
+        <rect x="528" y="226" width="68" height="14" rx="2" fill="#ffeceb"/>
+        <text x="562" y="236" fill="#c9372c" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">PURE ENGINE</text>
+        <text x="528" y="258" fill="#172b4d" font-size="12" font-weight="600">Analytics Core</text>
+        <text x="528" y="276" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">WIP · Stale · Scope</text>
+        <text x="528" y="292" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">BFS Cascade + What-If</text>
+
+        <!-- Atlassian Tenant -->
+        <rect x="744" y="96" width="164" height="72" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1"/>
+        <rect x="756" y="106" width="68" height="14" rx="2" fill="#e9f2ff"/>
+        <text x="790" y="116" fill="#0c66e4" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">READ SCOPE</text>
+        <text x="756" y="136" fill="#172b4d" font-size="12" font-weight="600">Jira REST v3 Search</text>
+        <text x="756" y="152" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">read:jira-work</text>
+
+        <rect x="744" y="212" width="164" height="72" rx="6" fill="#ffffff" stroke="#44546f" stroke-width="1"/>
+        <rect x="756" y="222" width="72" height="14" rx="2" fill="#f1f2f4"/>
+        <text x="792" y="232" fill="#44546f" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle">WRITE SCOPE</text>
+        <text x="756" y="252" fill="#172b4d" font-size="12" font-weight="600">Explicit Write-Back</text>
+        <text x="756" y="268" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">write:jira-work (guarded)</text>
+
+        <rect x="744" y="328" width="164" height="60" rx="6" fill="rgba(23,43,77,0.04)" stroke="#44546f" stroke-width="0.9" stroke-dasharray="4,3"/>
+        <text x="756" y="352" fill="#172b4d" font-size="12" font-weight="600">Zero External Egress</text>
+        <text x="756" y="368" fill="#44546f" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">No third-party LLMs / DBs</text>
+
+        <!-- Horizontal bottom legend -->
+        <g transform="translate(28, 464)">
+          <line x1="0" y1="8" x2="24" y2="8" stroke="#c9372c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+          <text x="32" y="12" fill="#44546f" font-size="10">Deterministic scoring path</text>
+
+          <line x1="204" y1="8" x2="228" y2="8" stroke="#0c66e4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+          <text x="236" y="12" fill="#44546f" font-size="10">Atlassian Bridge / Jira REST v3</text>
+
+          <line x1="440" y1="8" x2="464" y2="8" stroke="#44546f" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="472" y="12" fill="#44546f" font-size="10">Optional write-back / local preview reuse</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

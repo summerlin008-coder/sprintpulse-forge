@@ -3,7 +3,7 @@
 **Codegeist 2026 Submission**  
 **Tracks:** *Apps for Software Teams* (Main Track) & *$2,500 Best Agents* (Bonus Prize)  
 **Theme:** *"Build with context. Ship with confidence."*  
-**Runtime:** 100% Runs on Atlassian (Forge `nodejs20.x` + UI Kit 2 + Rovo)
+**Runtime:** 100% Runs on Atlassian (Forge `nodejs22.x` + UI Kit 2 + Rovo)
 
 ---
 
@@ -70,8 +70,8 @@ Software teams ship late not because they lack Jira data, but because sprint ris
 
 ## 5. Non-Functional Requirements
 
-- **NFR-1 (100% Runs on Atlassian):** Zero external network calls, zero external databases, zero third-party AI keys. All compute runs inside Forge `nodejs20.x`.
-- **NFR-2 (Least-Privilege Security):** Request only `read:jira-work` scope in `manifest.yml`. No write scopes, no `external` egress permissions.
+- **NFR-1 (100% Runs on Atlassian):** Zero external network calls, zero external databases, zero third-party AI keys. All compute runs inside Forge `nodejs22.x`.
+- **NFR-2 (Least-Privilege Security):** Request only `read:jira-work` and user-confirmed `write:jira-work` scopes in `manifest.yml`. No `external` egress permissions.
 - **NFR-3 (Performance):** Deterministic analytics engine executes in **< 500ms** for typical sprints (up to 200 issues) after Jira API payload retrieval.
 - **NFR-4 (Reliability & Graceful Degradation):** Handle empty sprints, missing story points, missing `issuelinks`, and API rate/permission errors with clear `SectionMessage` states and structured Rovo error payloads.
 
