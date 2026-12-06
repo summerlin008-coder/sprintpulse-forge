@@ -2,6 +2,8 @@
 
 Built for **Atlassian Codegeist 2026** (**100% Runs on Atlassian Forge `nodejs22.x`** · *Apps for Software Teams* + *Best Agents* via **Rovo**).
 
+**Demo Video (`01:31`):** [youtu.be/R2m4VBkIuzo](https://youtu.be/R2m4VBkIuzo)
+
 SprintPulse turns raw Jira sprint telemetry into an explainable **Sprint Health Score (`0–100`)**, cycle-safe **Blocked-Issue Blast-Radius Graph**, multi-lever **What-If Intervention Simulator**, and grounded **Rovo Risk Coach (`rovo:agent`)**—with zero external API calls, zero external databases, and zero fabricated telemetry.
 
 ![SprintPulse Atlassian Forge Architecture](docs/architecture.png)
